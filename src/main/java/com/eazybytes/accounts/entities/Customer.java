@@ -22,13 +22,13 @@ public class Customer {
     private LocalDate createdAt;
 
     @Column(name = "created_by")
-    private String createdBy;
+    private String createdBy = "Admin";
 
     @Column(name = "updated_at")
     private LocalDate updatedAt;
 
     @Column(name = "updated_by")
-    private String updatedBy;
+    private String updatedBy = "Admin";
 
     // getters and setters
 
@@ -95,5 +95,28 @@ public class Customer {
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
-}
 
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDate.now();
+        }
+        if (this.createdBy == null) {
+            this.createdBy = "Admin";
+        }
+        if (this.updatedAt == null) {
+            this.updatedAt = LocalDate.now();
+        }
+        if (this.updatedBy == null) {
+            this.updatedBy = "Admin";
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDate.now();
+        if (this.updatedBy == null) {
+            this.updatedBy = "Admin";
+        }
+    }
+}

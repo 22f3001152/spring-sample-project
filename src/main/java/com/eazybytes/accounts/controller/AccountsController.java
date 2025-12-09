@@ -1,12 +1,16 @@
 package com.eazybytes.accounts.controller;
 
+import com.eazybytes.accounts.dto.request.AccountRequest;
 import com.eazybytes.accounts.entities.Account;
 import com.eazybytes.accounts.services.AccountsService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -14,8 +18,10 @@ import java.util.List;
 @Validated
 public class AccountsController {
 
+
     private final AccountsService accountsService;
 
+    @Autowired
     public AccountsController(AccountsService accountsService) {
         this.accountsService = accountsService;
     }
@@ -27,45 +33,40 @@ public class AccountsController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Account> getById(@PathVariable Integer id) {
-        Account a = accountsService.findById(id);
-        if (a == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(a);
+        return ResponseEntity.ok(accountsService.findById(id));
     }
 
     @GetMapping("/by-name")
     public ResponseEntity<Account> getByName(@RequestParam String name) {
-        Account a = accountsService.findByName(name);
-        if (a == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(a);
+        return ResponseEntity.ok(accountsService.findByName(name));
     }
 
     @PostMapping
-    public ResponseEntity<Account> create(@RequestBody Account account) {
+    public ResponseEntity<Account> create(@Valid @RequestBody AccountRequest request) {
+        Account account = new Account();
+        account.setCustomerId(request.getCustomerId());
+        account.setAccountType(request.getAccountType());
+        account.setBranchAddress(request.getBranchAddress());
+        account.setCreatedAt(LocalDate.now());
+        // createdBy left null or set by service if needed
         Account created = accountsService.updateAccounts(account);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Account> update(@PathVariable Integer id, @RequestBody Account account) {
-        Account existing = accountsService.findById(id);
-        if (existing == null) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Account> update(@PathVariable Integer id, @Valid @RequestBody AccountRequest request) {
+        Account account = new Account();
         account.setAccountNumber(id);
+        account.setCustomerId(request.getCustomerId());
+        account.setAccountType(request.getAccountType());
+        account.setBranchAddress(request.getBranchAddress());
+        account.setUpdatedAt(LocalDate.now());
         Account updated = accountsService.updateAccounts(account);
         return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        Account existing = accountsService.findById(id);
-        if (existing == null) {
-            return ResponseEntity.notFound().build();
-        }
         accountsService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

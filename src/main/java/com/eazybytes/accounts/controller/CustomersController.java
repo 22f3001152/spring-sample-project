@@ -1,12 +1,16 @@
 package com.eazybytes.accounts.controller;
 
+import com.eazybytes.accounts.dto.request.CustomerRequest;
 import com.eazybytes.accounts.entities.Customer;
 import com.eazybytes.accounts.services.CustomerService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -16,6 +20,7 @@ public class CustomersController {
 
     private final CustomerService customerService;
 
+    @Autowired
     public CustomersController(CustomerService customerService) {
         this.customerService = customerService;
     }
@@ -27,45 +32,39 @@ public class CustomersController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Customer> getById(@PathVariable Integer id) {
-        Customer c = customerService.findById(id);
-        if (c == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(c);
+        return ResponseEntity.ok(customerService.findById(id));
     }
 
     @GetMapping("/by-name")
     public ResponseEntity<Customer> getByName(@RequestParam String name) {
-        Customer c = customerService.findByName(name);
-        if (c == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(c);
+        return ResponseEntity.ok(customerService.findByName(name));
     }
 
     @PostMapping
-    public ResponseEntity<Customer> create(@RequestBody Customer customer) {
+    public ResponseEntity<Customer> create(@Valid @RequestBody CustomerRequest request) {
+        Customer customer = new Customer();
+        customer.setName(request.getName());
+        customer.setEmail(request.getEmail());
+        customer.setMobileNumber(request.getMobileNumber());
+        customer.setCreatedAt(LocalDate.now());
         Customer created = customerService.updateCustomer(customer);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Customer> update(@PathVariable Integer id, @RequestBody Customer customer) {
-        Customer existing = customerService.findById(id);
-        if (existing == null) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Customer> update(@PathVariable Integer id, @Valid @RequestBody CustomerRequest request) {
+        Customer customer = new Customer();
         customer.setCustomerId(id);
+        customer.setName(request.getName());
+        customer.setEmail(request.getEmail());
+        customer.setMobileNumber(request.getMobileNumber());
+        customer.setUpdatedAt(LocalDate.now());
         Customer updated = customerService.updateCustomer(customer);
         return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        Customer existing = customerService.findById(id);
-        if (existing == null) {
-            return ResponseEntity.notFound().build();
-        }
         customerService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
