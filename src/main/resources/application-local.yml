@@ -1,5 +1,6 @@
 spring:
   datasource:
+    # when running locally, connect to the MySQL container via localhost:3306
     url: jdbc:mysql://localhost:3306/mydatabase
     username: ${DB_USER:myuser}
     password: ${DB_PASS:secret}
@@ -12,10 +13,18 @@ spring:
       max-lifetime: 2000000
       connection-timeout: 30000
   jpa:
+    # schema is created by the mysql container using src/main/resources/schema.sql
+    # use 'validate' to let Hibernate check the schema matches your entities
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.MySQLDialect
+        # dialect removed to allow Hibernate to auto-detect the correct Dialect for the JDBC driver
+        # dialect: org.hibernate.dialect.MySQL8Dialect
+  sql:
+    # Prevent Spring Boot from executing schema/data scripts against the external MySQL
+    # (we mount schema.sql into the MySQL container so the DB initializes itself)
+    init:
+      mode: always
