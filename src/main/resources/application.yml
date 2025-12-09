@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: Udemy-Course
+  profiles:
+    active: local
